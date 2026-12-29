@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>FoodLoop Admin</title>
+<style>
+:root{--g:linear-gradient(90deg,#7C3AED,#EC4899,#EF4444);--line:#ffffff1f;--card:#ffffff0d;--muted:#c9b8d6}
+*{box-sizing:border-box}
+body{margin:0;background:#140821;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;min-height:100vh}
+.hidden{display:none!important}
+input,select{background:#ffffff12;border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:#fff;font-size:14px;font-family:inherit;margin:0}
+select option{background:#2a1340}
+.btn{border:0;border-radius:12px;padding:9px 14px;color:#fff;font-weight:700;background:var(--g);cursor:pointer;font-size:13px;box-shadow:0 6px 16px rgba(236,72,153,.3)}
+.btn.ghost{background:#ffffff14;box-shadow:none;border:1px solid var(--line)}
+.btn.danger{background:#ffffff14;box-shadow:none;border:1px solid #ff6b8a80;color:#ff9bb0}
+.btn.sm{padding:6px 10px;font-size:12px}
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,#371653,#251039 55%,#8b1239)}
+.loginbox{width:min(100%,360px);background:#1d0b2c;border:1px solid var(--line);border-radius:22px;padding:26px}
+.loginbox h1{margin:0 0 4px;font-size:22px}
+.loginbox p{color:var(--muted);margin:0 0 16px;font-size:13px}
+.loginbox input{width:100%;margin-bottom:10px}
+.err{color:#ff9bb0;font-size:13px;min-height:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 22px;border-bottom:1px solid var(--line);background:#1d0b2c}
+.brand{font-weight:900;font-size:19px}
+.brand span{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--card);color:#fff;border-radius:99px;padding:8px 14px;cursor:pointer;font-size:13px}
+.tabs button.on{background:var(--g);border-color:transparent;font-weight:700}
+main{padding:22px;max-width:1100px;margin:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat small{color:var(--muted)}
+.stat b{display:block;font-size:24px;margin-top:6px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+.panel h3{margin:0 0 10px;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:block;overflow-x:auto}
+th,td{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;background:#ffffff08}
+small{color:var(--muted)}
+.tag{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:700;background:#ffffff18}
+.tag.new{background:#ffb74d33;color:#ffd08a}.tag.prep{background:#7C3AED44;color:#d8c6ff}
+.tag.out{background:#3fd1e033;color:#9ff0ff}.tag.done{background:#7ee8a833;color:#b8ffd6}
+.switch{width:44px;height:24px;border-radius:99px;border:0;background:#ffffff30;position:relative;cursor:pointer;vertical-align:middle}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.switch.on{background:var(--g)}
+.switch.on::after{transform:translateX(20px)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#fff;color:#271039;padding:11px 18px;border-radius:14px;font-weight:700;display:none;z-index:9;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+
+<!-- Sign in -->
+<div class="login" id="login">
+  <form class="loginbox" id="loginForm">
+    <h1>FoodLoop Admin</h1>
+    <p>Sign in to manage orders, the menu and restaurants.</p>
+    <input id="user" placeholder="Username" autocomplete="username" required>
+    <input id="pass" type="password" placeholder="Password" autocomplete="current-password" required>
+    <button class="btn" style="width:100%;padding:12px" type="submit">Sign in</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</div>
+
+<!-- App -->
+<div id="app" class="hidden">
+  <header>
+    <div class="brand">food<span>loop</span> admin</div>
+    <div class="tabs">
+      <button data-tab="dash" class="on" onclick="tab('dash')">Dashboard</button>
+      <button data-tab="orders" onclick="tab('orders')">Orders</button>
+      <button data-tab="menu" onclick="tab('menu')">Menu</button>
+      <button data-tab="rest" onclick="tab('rest')">Restaurants</button>
+      <button class="ghost" onclick="signOut()" style="border:1px solid var(--line);background:#ffffff14">Sign out</button>
+    </div>
+  </header>
+  <main>
+    <section id="v-dash"><div class="stats" id="stats"></div></section>
+
+    <section id="v-orders" class="hidden">
+      <div class="row">
+        <select id="statusFilter" onchange="loadOrders()">
+          <option value="">All orders</option>
+          <option>Awaiting payment</option><option>New</option><option>Preparing</option>
+          <option>Out for delivery</option><option>Delivered</option>
+        </select>
+      </div>
+      <div id="orderTable"></div>
+    </section>
+
+    <section id="v-menu" class="hidden">
+      <div class="panel">
+        <h3>Add menu item</h3>
+        <div class="row">
+          <input id="iName" placeholder="Item name">
+          <input id="iPrice" type="number" min="0" step="0.01" placeholder="Price ₹">
+          <input id="iCat" placeholder="Category">
+          <input id="iEmoji" placeholder="Emoji" maxlength="4" style="width:90px">
+          <select id="iRest"></select>
+          <button class="btn" onclick="addItem()">Add item</button>
+        </div>
+      </div>
+      <div id="menuTable"></div>
+    </section>
+
+    <section id="v-rest" class="hidden">
+      <div class="panel">
+        <h3>Add restaurant</h3>
+        <div class="row">
+          <input id="rName" placeholder="Restaurant name">
+          <input id="rCuisine" placeholder="Cuisine">
+          <button class="btn" onclick="addRest()">Add restaurant</button>
+        </div>
+      </div>
+      <div id="restTable"></div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const STATUSES = ['New', 'Preparing', 'Out for delivery', 'Delivered'];
+const CLS = { 'New': 'new', 'Preparing': 'prep', 'Out for delivery': 'out', 'Delivered': 'done' };
+const money = p => '₹' + (p / 100).toLocaleString('en-IN');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token = sessionStorage.getItem('fl_admin');
+let restaurants = [];
+
+function toast(m) {
+  const t = $('toast');
+  t.textContent = m; t.style.display = 'block';
+  clearTimeout(window.tt); window.tt = setTimeout(() => t.style.display = 'none', 2000);
+}
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }
+  });
+  const data = await r.json().catch(() => ({}));
+  if (r.status === 401 && token) { signOut(); throw new Error('Your session has ended. Please sign in again.'); }
+  if (!r.ok) throw new Error(data.error || 'Something went wrong');
+  return data;
+}
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('loginErr').textContent = '';
+  try {
+    const d = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ username: $('user').value, password: $('pass').value }) });
+    token = d.token;
+    sessionStorage.setItem('fl_admin', token);
+    $('pass').value = '';
+    showApp();
+  } catch (err) {
+    $('loginErr').textContent = err.message;
+  }
+});
+
+function signOut() {
+  token = null;
+  sessionStorage.removeItem('fl_admin');
+  $('app').classList.add('hidden');
+  $('login').classList.remove('hidden');
+}
+
+function showApp() {
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  tab('dash');
+}
+
+function tab(name) {
+  document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  ['dash', 'orders', 'menu', 'rest'].forEach(x => $('v-' + x).classList.toggle('hidden', x !== name));
+  if (name === 'dash') loadStats();
+  if (name === 'orders') loadOrders();
+  if (name === 'menu') loadMenu();
+  if (name === 'rest') loadRest();
+}
+
+async function loadStats() {
+  try {
+    const s = await api('/api/admin/stats');
+    $('stats').innerHTML = [
+      ['Orders today', s.orders_today],
+      ['Revenue today', money(s.revenue_today_paise)],
+      ['Waiting to accept', s.waiting],
+      ['Items available', `${s.items_available} / ${s.items_total}`],
+      ['Restaurants open', `${s.restaurants_open} / ${s.restaurants_total}`]
+    ].map(([k, v]) => `<div class="stat"><small>${k}</small><b>${esc(v)}</b></div>`).join('');
+  } catch (e) { toast(e.message); }
+}
+
+async function loadOrders() {
+  try {
+    const f = $('statusFilter').value;
+    const orders = await api('/api/admin/orders' + (f ? '?status=' + encodeURIComponent(f) : ''));
+    $('orderTable').innerHTML = orders.length ? `
+      <table><thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr></thead><tbody>
+      ${orders.map(o => {
+        const i = STATUSES.indexOf(o.status);
+        const next = i >= 0 && i < STATUSES.length - 1 && (o.payment_method === 'cod' || o.payment_status === 'paid')
+          ? `<button class="btn sm" onclick="advance(${o.id},'${STATUSES[i + 1]}')">Mark ${STATUSES[i + 1]}</button>` : '';
+        return `<tr>
+          <td><strong>#${o.id}</strong><br><small>${esc(o.created_at)}</small></td>
+          <td>${esc(o.customer_name)}<br><small>${esc(o.phone)} · ${esc(o.address)}</small></td>
+          <td>${o.lines.map(l => l.qty + '× ' + esc(l.name)).join('<br>')}</td>
+          <td><strong>${money(o.total_paise)}</strong></td>
+          <td>${esc(o.payment_method)}<br><small>${esc(o.payment_status)}</small></td>
+          <td><span class="tag ${CLS[o.status] || ''}">${esc(o.status)}</span></td>
+          <td>${next}</td></tr>`;
+      }).join('')}
+      </tbody></table>` : '<p style="color:var(--muted)">No orders here yet.</p>';
+  } catch (e) { toast(e.message); }
+}
+
+async function advance(id, status) {
+  try {
+    await api('/api/admin/orders/' + id, { method: 'PATCH', body: JSON.stringify({ status }) });
+    toast('Order #' + id + ' · ' + status);
+    loadOrders();
+  } catch (e) { toast(e.message); }
+}
+
+async function loadRest() {
+  try {
+    restaurants = await api('/api/admin/restaurants');
+    $('restTable').innerHTML = `
+      <table><thead><tr><th>Restaurant</th><th>Cuisine</th><th>Open</th><th></th></tr></thead><tbody>
+      ${restaurants.map(r => `<tr>
+        <td><strong>${esc(r.name)}</strong></td><td>${esc(r.cuisine)}</td>
+        <td><button class="switch ${r.open ? 'on' : ''}" onclick="toggleRest(${r.id},${!r.open})" aria-label="Open"></button></td>
+        <td><button class="btn danger sm" onclick="deleteRest(${r.id})">Delete</button></td></tr>`).join('')}
+      </tbody></table>`;
+    $('iRest').innerHTML = restaurants.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+  } catch (e) { toast(e.message); }
+}
+
+async function addRest() {
+  const name = $('rName').value.trim();
+  if (!name) return toast('Enter a restaurant name');
+  try {
+    await api('/api/admin/restaurants', { method: 'POST', body: JSON.stringify({ name, cuisine: $('rCuisine').value.trim() }) });
+    $('rName').value = ''; $('rCuisine').value = '';
+    toast('Restaurant added'); loadRest();
+  } catch (e) { toast(e.message); }
+}
+
+async function toggleRest(id, open) {
+  try {
+    await api('/api/admin/restaurants/' + id, { method: 'PATCH', body: JSON.stringify({ open }) });
+    loadRest();
+  } catch (e) { toast(e.message); }
+}
+
+async function deleteRest(id) {
+  if (!confirm('Delete this restaurant?')) return;
+  try {
+    await api('/api/admin/restaurants/' + id, { method: 'DELETE' });
+    toast('Restaurant deleted'); loadRest();
+  } catch (e) { toast(e.message); }
+}
+
+async function loadMenu() {
+  try {
+    if (!restaurants.length) restaurants = await api('/api/admin/restaurants');
+    $('iRest').innerHTML = restaurants.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+    const items = await api('/api/admin/items');
+    const names = Object.fromEntries(restaurants.map(r => [r.id, r.name]));
+    $('menuTable').innerHTML = items.length ? `
+      <table><thead><tr><th>Item</th><th>Restaurant</th><th>Category</th><th>Price</th><th>Available</th><th></th></tr></thead><tbody>
+      ${items.map(i => `<tr>
+        <td>${esc(i.emoji)} <strong>${esc(i.name)}</strong></td>
+        <td>${esc(names[i.restaurant_id] || '')}</td><td>${esc(i.category)}</td>
+        <td>${money(i.price_paise)}</td>
+        <td><button class="switch ${i.available ? 'on' : ''}" onclick="toggleItem(${i.id},${!i.available})" aria-label="Available"></button></td>
+        <td><button class="btn danger sm" onclick="deleteItem(${i.id})">Delete</button></td></tr>`).join('')}
+      </tbody></table>` : '<p style="color:var(--muted)">No menu items yet.</p>';
+  } catch (e) { toast(e.message); }
+}
+
+async function addItem() {
+  const name = $('iName').value.trim();
+  const rupees = parseFloat($('iPrice').value);
+  if (!name || !(rupees >= 0)) return toast('Enter a name and a price');
+  try {
+    await api('/api/admin/items', { method: 'POST', body: JSON.stringify({
+      name, price_paise: Math.round(rupees * 100), category: $('iCat').value.trim(),
+      emoji: $('iEmoji').value.trim() || '🍽️', restaurant_id: Number($('iRest').value)
+    }) });
+    ['iName', 'iPrice', 'iCat', 'iEmoji'].forEach(id => $(id).value = '');
+    toast('Item added'); loadMenu();
+  } catch (e) { toast(e.message); }
+}
+
+async function toggleItem(id, available) {
+  try {
+    await api('/api/admin/items/' + id, { method: 'PATCH', body: JSON.stringify({ available }) });
+    loadMenu();
+  } catch (e) { toast(e.message); }
+}
+
+async function deleteItem(id) {
+  if (!confirm('Delete this item?')) return;
+  try {
+    await api('/api/admin/items/' + id, { method: 'DELETE' });
+    toast('Item deleted'); loadMenu();
+  } catch (e) { toast(e.message); }
+}
+
+if (token) showApp();
+</script>
+</body>
+</html>
