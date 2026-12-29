@@ -1,0 +1,3 @@
+# Netlify serves the front end from this folder.
+# Forward every /api request to the backend server (replace the URL with your backend's address).
+/api/*  https://YOUR-BACKEND-URL.onrender.com/api/:splat  200
