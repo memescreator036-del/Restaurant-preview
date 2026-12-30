@@ -1,15 +1,14 @@
 {
-  "name": "foodloop-server",
+  "name": "foodloop",
   "version": "1.0.0",
-  "private": true,
-  "description": "FoodLoop backend: menu, orders, Razorpay payments and admin API",
+  "description": "FoodLoop Restaurant Website",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
     "check": "node --check server.js && node --check db.js"
   },
   "engines": {
-    "node": ">=20.6.0"
+    "node": "22.x"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
