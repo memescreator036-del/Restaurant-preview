@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#210b35">
+<meta name="claude:search" content="FoodLoop, a food ordering web app with personalised picks, search, category filters, favorites, cart, checkout, order history and profile. Dark purple and pink design.">
+<title>FoodLoop, Food, picked for you</title>
+<style>
+:root{--pink:#ff315d;--pink2:#ff7891;--card:#ffffff12;--line:#ffffff20;--muted:#d9c8e4}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:#140821;color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+button{font-family:inherit}
+.app{width:min(100%,430px);min-height:100vh;margin:auto;position:relative;overflow:hidden;background:linear-gradient(180deg,#371653 0%,#251039 47%,#8b1239 78%,#ed234e 100%);padding:18px 20px 96px}
+.top{display:flex;align-items:center;justify-content:space-between;margin:14px 0 16px}
+.brand{font-weight:900;font-size:23px;letter-spacing:-1px}.brand span{color:var(--pink2)}
+.topbtns{display:flex;gap:8px}
+.iconbtn{width:40px;height:40px;border-radius:14px;background:#ffffff18;border:1px solid #ffffff25;color:#fff;display:grid;place-items:center;cursor:pointer;font-size:16px;position:relative}
+.badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:var(--pink);font-size:11px;font-weight:800;display:none;place-items:center}
+.badge.on{display:grid}
+.greeting{font-size:13px;color:var(--muted)}
+.headline{font-size:28px;font-weight:800;line-height:1.1;margin:6px 0 16px;letter-spacing:-1px}
+.search{display:flex;align-items:center;gap:10px;background:#ffffff12;border:1px solid var(--line);border-radius:16px;padding:0 14px;height:48px}
+.search input{flex:1;background:transparent;border:0;outline:0;color:#fff;font-size:14px;min-width:0}
+.search input::placeholder{color:var(--muted)}
+.clear{background:none;border:0;color:var(--muted);cursor:pointer;font-size:16px;display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:14px -20px 0;padding:0 20px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:#fff;border-radius:99px;padding:8px 14px;font-size:13px;cursor:pointer}
+.chip.on{background:#fff;color:#e91f50;border-color:#fff;font-weight:700}
+.view{display:none}.view.on{display:block}
+.widgetrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 8px}
+.widget{height:100px;border-radius:20px;background:#f4eaf9;color:#29123d;padding:12px;position:relative;overflow:hidden;cursor:pointer;border:0;text-align:left}
+.widget small{font-size:11px;font-weight:700;opacity:.7}.widget strong{display:block;font-size:20px;margin-top:6px}
+.widget .art{font-size:40px;position:absolute;right:8px;bottom:2px}
+.widget.dark{background:#160c20;color:#fff}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:20px 0 4px}
+.sectionhead h2{font-size:17px;margin:0}
+.link{font-size:12px;color:#ff9bb0;background:none;border:0;cursor:pointer;padding:0}
+.stage{height:270px;position:relative;display:flex;align-items:center;justify-content:center;touch-action:pan-y;user-select:none}
+.plate{width:205px;height:105px;border-radius:50%;background:radial-gradient(ellipse,#fff 0%,#e9e5e8 70%,#b7aab9 100%);position:absolute;bottom:55px;box-shadow:0 18px 32px #10051d66}
+.dish{position:relative;font-size:120px;filter:drop-shadow(0 15px 9px #18051b66);transform:translateY(-8px);transition:transform .25s,opacity .25s}
+.dish.pop{transform:translateY(-15px) scale(1.06)}
+.side{position:absolute;font-size:62px;opacity:.45;top:100px;cursor:pointer;background:none;border:0}
+.side.left{left:-22px}.side.right{right:-22px}
+.foodinfo{text-align:center;margin-top:-8px}
+.foodinfo h3{font-size:18px;margin:0 0 5px}
+.foodinfo p{font-size:12px;color:#e4c9d6;margin:0}
+.price{font-size:26px;font-weight:850;margin:14px 0 8px}
+.rating{font-size:12px;color:#ffe0e7}
+.cta{display:flex;gap:10px;margin-top:18px}
+.order{flex:1;border:0;border-radius:17px;background:#fff;color:#e91f50;font-size:15px;font-weight:800;padding:16px;cursor:pointer}
+.heart{width:55px;border:1px solid #ffffff50;background:#ffffff12;color:#fff;border-radius:17px;font-size:22px;cursor:pointer}
+.dots{display:flex;justify-content:center;gap:6px;margin:14px 0}
+.dot{width:6px;height:6px;border-radius:10px;background:#ffffff45;cursor:pointer;border:0;padding:0}
+.dot.active{width:19px;background:#fff}
+.list{display:grid;gap:12px;margin-top:12px}
+.card{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.card .em{font-size:40px;width:56px;text-align:center}
+.card .meta{flex:1;min-width:0}
+.card .meta strong{display:block;font-size:15px}
+.card .meta small{color:var(--muted);font-size:12px}
+.card .pr{font-weight:800;margin-top:4px}
+.card .btns{display:flex;flex-direction:column;gap:6px}
+.pill{border:0;border-radius:12px;background:#fff;color:#e91f50;font-weight:800;font-size:12px;padding:8px 12px;cursor:pointer;white-space:nowrap}
+.pill.ghost{background:#ffffff18;color:#fff;border:1px solid var(--line)}
+.empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:14px}
+.sec{font-size:13px;font-weight:700;color:var(--muted);margin:22px 0 6px;text-transform:uppercase;letter-spacing:.06em}
+.stat{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.stat div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center}
+.stat b{display:block;font-size:20px}.stat small{font-size:11px;color:var(--muted)}
+.field{display:grid;gap:6px;margin-top:12px}
+.field label{font-size:12px;color:var(--muted)}
+.field input,.field select{background:#ffffff12;border:1px solid var(--line);border-radius:14px;padding:13px 14px;color:#fff;font-size:14px;outline:0}
+.menu-row{display:flex;justify-content:space-between;align-items:center;padding:14px 4px;border-bottom:1px solid var(--line);font-size:14px;cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;color:#fff;width:100%;text-align:left}
+.bigbtn{width:100%;margin-top:14px;border:0;border-radius:16px;background:#fff;color:#e91f50;font-weight:800;padding:15px;font-size:15px;cursor:pointer}
+.bigbtn:disabled{opacity:.45;cursor:not-allowed}
+.ghostbtn{width:100%;margin-top:10px;border:1px solid var(--line);border-radius:16px;background:transparent;color:#fff;font-weight:700;padding:13px;font-size:14px;cursor:pointer}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,430px);display:flex;justify-content:space-around;background:#1d0b2cf2;border-top:1px solid var(--line);padding:12px 0 18px;backdrop-filter:blur(8px);z-index:10}
+.nav button{background:none;border:0;color:#d8c4e0;font-size:11px;display:grid;gap:4px;justify-items:center;cursor:pointer;padding:0 6px;position:relative}
+.nav button b{font-size:18px}
+.nav button.on{color:#fff}
+.nav .badge{top:-4px;right:-8px}
+.sheetwrap{position:fixed;inset:0;background:#0009;display:none;z-index:20;align-items:flex-end;justify-content:center}
+.sheetwrap.on{display:flex}
+.sheet{width:min(100%,430px);background:#2a1340;border-radius:26px 26px 0 0;padding:20px 20px 28px;max-height:82vh;overflow-y:auto}
+.sheet h2{margin:0 0 12px;font-size:18px}
+.line{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.line .em{font-size:28px}
+.line .meta{flex:1}.line .meta strong{display:block;font-size:14px}.line .meta small{color:var(--muted);font-size:12px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#ffffff12;color:#fff;cursor:pointer;font-size:15px}
+.qty span{min-width:18px;text-align:center;font-weight:700}
+.rm{background:none;border:0;color:#ff9bb0;cursor:pointer;font-size:12px;margin-left:4px}
+.totals{display:flex;justify-content:space-between;font-weight:800;font-size:16px;margin-top:14px}
+.totals.sub{font-weight:500;font-size:13px;color:var(--muted);margin-top:6px}
+.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#fff;color:#271039;padding:12px 18px;border-radius:14px;font-weight:700;font-size:13px;box-shadow:0 8px 30px #0005;display:none;white-space:nowrap;z-index:30}
+@media(min-width:600px){body{display:grid;place-items:center;padding:25px}.app{border-radius:36px;min-height:850px;box-shadow:0 25px 80px #0008}.nav{bottom:25px;border-radius:0 0 36px 36px;}.toast{bottom:120px}}
+</style>
+<style>
+.ic{width:20px;height:20px;vertical-align:-4px;margin-right:6px;flex:none;display:inline-block}
+.iconbtn .ic,.heart .ic,.qty button .ic,.nav b .ic,.widget .ic,.nav-btn .ic{margin:0}
+.nav .ic,.iconbtn .ic,.heart .ic,.card .ic,.qty button .ic{stroke:#fff}
+.order,.bigbtn,.pill,.chip.on{background:linear-gradient(90deg,#7C3AED,#EC4899,#EF4444)!important;color:#fff!important;border-color:transparent!important;box-shadow:0 8px 20px rgba(236,72,153,.35)}
+.pill.ghost{background:#ffffff18!important;color:#fff!important;border:1px solid #ffffff25!important;box-shadow:none}
+.iconbtn,.heart,.qty button,.nav-btn,.pill{border-radius:14px}
+.nav-btn,.qty button,.iconbtn{box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.bigbtn:disabled{opacity:.45;box-shadow:none}
+.ghostbtn,.menu-row{border-radius:16px}
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line)}
+.setrow strong{display:block;font-size:14px;font-weight:600}
+.setrow small{color:var(--muted);font-size:12px}
+.tog{width:46px;height:27px;border-radius:99px;border:0;background:#ffffff30;position:relative;cursor:pointer;flex:none;transition:background .2s}
+.tog::after{content:'';position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .2s}
+.tog.on{background:linear-gradient(90deg,#7C3AED,#EC4899,#EF4444)}
+.tog.on::after{transform:translateX(19px)}
+.info{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;font-size:13px;line-height:1.5;color:#f3e6f2;display:none}
+.info.on{display:block}
+.menu-row.danger{color:#ff9bb0}
+.gear-btn{background:linear-gradient(135deg,#7C3AED,#EC4899,#EF4444)!important;border:0!important;box-shadow:0 6px 18px rgba(236,72,153,.45)!important;width:42px;height:42px;transition:transform .2s,box-shadow .2s}
+.gear-btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(236,72,153,.6)!important}
+.gear-btn:active{transform:scale(.95)}
+.gear-btn .ic{width:22px;height:22px;stroke:#fff;transition:transform .4s ease}
+.gear-btn:hover .ic{transform:rotate(90deg)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="fl-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C3AED"/><stop offset=".5" stop-color="#EC4899"/><stop offset="1" stop-color="#EF4444"/></linearGradient></defs></svg>
+<main class="app">
+
+  <header class="top">
+    <div class="brand" id="logo" onclick="logoTap()" style="cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent">food<span>loop.</span></div>
+    <div class="topbtns">
+      <button class="iconbtn" id="cartBtn" aria-label="Cart" onclick="openCart()">🛒<span class="badge" id="cartBadge">0</span></button>
+      <button class="iconbtn gear-btn" aria-label="Settings" title="Settings" onclick="go('settings')">⚙</button>
+      <button class="iconbtn" aria-label="Profile" onclick="go('profile')">👤</button>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <section class="view on" id="v-home">
+    <div class="greeting" id="greet">Good evening 👋</div>
+    <div class="headline">Your next craving<br>is right here.</div>
+    <div class="search">
+      <span>⌕</span>
+      <input id="searchHome" placeholder="Search food, restaurants…" oninput="onSearch(this.value)" onfocus="go('discover')">
+    </div>
+
+    <div class="widgetrow">
+      <button class="widget" onclick="go('discover')"><small>FOOD MOOD</small><strong>Hungry?</strong><div class="art">🍔</div></button>
+      <button class="widget dark" onclick="go('orders')"><small>YOUR TIME</small><strong id="clock">--:--</strong><div class="art" style="font-size:32px;opacity:.85">◷</div></button>
+    </div>
+
+    <div class="sectionhead"><h2>Picked for your appetite</h2><button class="link" onclick="nextFood()">Explore ↗</button></div>
+
+    <div class="stage" id="stage">
+      <button class="side left" id="left" onclick="prevFood()" aria-label="Previous"></button>
+      <div class="plate"></div>
+      <div class="dish" id="dish"></div>
+      <button class="side right" id="right" onclick="nextFood()" aria-label="Next"></button>
+    </div>
+
+    <div class="foodinfo">
+      <h3 id="name"></h3>
+      <p id="restaurant"></p>
+      <div class="price" id="price"></div>
+      <div class="rating" id="rating"></div>
+    </div>
+
+    <div class="dots" id="dots"></div>
+
+    <div class="cta">
+      <button class="order" id="order" onclick="addToCart(current)"></button>
+      <button class="heart" id="heart" onclick="toggleFav(current)" aria-label="Favorite">♡</button>
+    </div>
+  </section>
+
+  <!-- DISCOVER -->
+  <section class="view" id="v-discover">
+    <div class="headline" style="font-size:24px">Discover</div>
+    <div class="search">
+      <span>⌕</span>
+      <input id="searchBox" placeholder="Search food, restaurants…" oninput="onSearch(this.value)">
+      <button class="clear" id="clearBtn" onclick="clearSearch()" aria-label="Clear search">✕</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="list" id="resultList"></div>
+  </section>
+
+  <!-- ORDERS -->
+  <section class="view" id="v-orders">
+    <div class="headline" style="font-size:24px">Your orders</div>
+    <div class="list" id="orderList"></div>
+  </section>
+
+  <!-- PROFILE -->
+  <section class="view" id="v-profile">
+    <div class="headline" style="font-size:24px">Profile</div>
+    <div class="stat">
+      <div><b id="statOrders">0</b><small>Orders</small></div>
+      <div><b id="statFavs">0</b><small>Favorites</small></div>
+      <div><b id="statSpent">AED 0</b><small>Spent</small></div>
+    </div>
+
+    <div class="sec">Account</div>
+    <div class="field"><label for="pName">Name</label><input id="pName" value="Guest" oninput="profile.name=this.value"></div>
+    <div class="field"><label for="pAddr">Delivery address</label><input id="pAddr" value="Sample Street 12" oninput="profile.address=this.value"></div>
+    <div class="field"><label for="pPay">Payment method</label>
+      <select id="pPay" onchange="profile.pay=this.value"><option>Cash on delivery</option><option>Mada</option><option>Card</option><option>Apple Pay</option></select>
+    </div>
+
+    <div class="sec">Favorites</div>
+    <div class="list" id="favList"></div>
+
+    <div class="sec">Preferences</div>
+    <button class="menu-row" onclick="toggleNotif()"><span>Order notifications</span><span id="notifState">On</span></button>
+    <button class="menu-row" onclick="clearFavs()"><span>Clear favorites</span><span>›</span></button>
+    <button class="menu-row" onclick="resetAll()"><span>Reset data</span><span>›</span></button>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="v-settings">
+    <div class="headline" style="font-size:24px">Settings</div>
+
+    <div class="sec">Notifications</div>
+    <div class="setrow"><div><strong>Order updates</strong><small>Status changes for your orders</small></div><button class="tog" id="tg-orderUpd" onclick="flip('orderUpd')" aria-label="Order updates"></button></div>
+    <div class="setrow"><div><strong>Promotions</strong><small>Offers and discounts</small></div><button class="tog" id="tg-promos" onclick="flip('promos')" aria-label="Promotions"></button></div>
+    <div class="setrow"><div><strong>Reorder reminders</strong><small>Nudges for your favorite dishes</small></div><button class="tog" id="tg-remind" onclick="flip('remind')" aria-label="Reorder reminders"></button></div>
+
+    <div class="sec">Privacy</div>
+    <div class="setrow"><div><strong>Share approximate location</strong><small>Helps find places near you</small></div><button class="tog" id="tg-loc" onclick="flip('loc')" aria-label="Share location"></button></div>
+    <button class="menu-row" onclick="showInfo('Privacy policy','We collect only the details needed to take and deliver your order. We never sell your personal data. Replace this text with your final privacy policy before launch.')"><span>Privacy policy</span><span>›</span></button>
+
+    <div class="sec">Preferences</div>
+    <div class="field"><label for="lang">Language</label>
+      <select id="lang" onchange="setLang(this.value)"><option>English</option><option>Arabic</option></select>
+    </div>
+    <div class="sec">Dietary</div>
+    <div class="chips" id="diet" style="margin:0 -20px;padding:0 20px"></div>
+
+    <div class="sec">Support</div>
+    <button class="menu-row" onclick="showInfo('Help & FAQ','Find answers about orders, delivery times, payments and refunds. Tap Contact support if you need more help.')"><span>Help &amp; FAQ</span><span>›</span></button>
+    <button class="menu-row" onclick="showInfo('Contact support','Reach our support team by email or phone during business hours. Replace this text with your real contact details before launch.')"><span>Contact support</span><span>›</span></button>
+    <button class="menu-row" onclick="showInfo('Terms of service','By using FoodLoop you agree to our terms for ordering, payments, delivery and refunds. Replace this text with your final terms before launch.')"><span>Terms of service</span><span>›</span></button>
+
+    <div class="info" id="info"><strong id="infoTitle"></strong><p id="infoText" style="margin:8px 0 0"></p></div>
+
+    <div class="sec">Account</div>
+    <button class="menu-row" onclick="go('profile')"><span>Edit profile</span><span>›</span></button>
+    <button class="menu-row" onclick="logout()"><span>Log out</span><span>›</span></button>
+    <button class="menu-row danger" onclick="deleteAcct()"><span id="delLabel">Delete account</span><span>›</span></button>
+
+    <div class="sec">App</div>
+    <div class="setrow"><div><strong>Version</strong><small>1.0.0</small></div></div>
+  </section>
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="nav">
+  <button id="n-home" class="on" onclick="go('home')"><b>⌂</b>Home</button>
+  <button id="n-discover" onclick="go('discover')"><b>⌕</b>Discover</button>
+  <button id="n-cart" onclick="openCart()"><b>🛒</b>Cart<span class="badge" id="navBadge">0</span></button>
+  <button id="n-orders" onclick="go('orders')"><b>▣</b>Orders</button>
+  <button id="n-profile" onclick="go('profile')"><b>♙</b>Profile</button>
+</nav>
+
+<!-- CART / CHECKOUT SHEET -->
+<div class="sheetwrap" id="cartSheet" onclick="if(event.target===this)closeCart()">
+  <div class="sheet">
+    <h2>Your cart</h2>
+    <div id="cartLines"></div>
+    <div class="totals"><span>Total</span><span id="cartTotal">AED 0</span></div>
+    <div class="totals sub"><span>Delivery</span><span id="deliveryFee">AED 0</span></div>
+    <button class="bigbtn" id="checkoutBtn" onclick="placeOrder()">Place order</button>
+    <button class="ghostbtn" onclick="clearCart()">Clear cart</button>
+    <button class="ghostbtn" onclick="closeCart()">Keep browsing</button>
+  </div>
+</div>
+
+<div class="sheetwrap" id="adminCard" onclick="if(event.target===this)hideAdmin()">
+  <div class="sheet">
+    <h2>Admin access</h2>
+    <p style="color:var(--muted);font-size:14px;margin:0 0 16px">Open the admin panel to manage orders, the menu and restaurants. You'll be asked to sign in.</p>
+    <a class="bigbtn" href="https://claude.ai/artifact/Ts94aCUhcaahLwiy7TUghn" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;line-height:1.2">Open admin panel</a>
+    <button class="ghostbtn" onclick="hideAdmin()">Close</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Data (demo only, kept in memory) ---------- */
+const foods=[
+ {id:1,emoji:'🍔',name:'Classic Burger',restaurant:'Burger House',tag:'Popular pick',price:35,rating:'4.7',cat:'Burgers',left:'🍕',right:'🍟'},
+ {id:2,emoji:'🍕',name:'Loaded Cheese Pizza',restaurant:'Oven & Crust',tag:'Fan favorite',price:45,rating:'4.8',cat:'Pizza',left:'🍔',right:'🍜'},
+ {id:3,emoji:'🍜',name:'Creamy Noodle Bowl',restaurant:'Noodle Lab',tag:'Comfort food',price:30,rating:'4.6',cat:'Noodles',left:'🍕',right:'🍣'},
+ {id:4,emoji:'🍣',name:'Fresh Sushi Platter',restaurant:'Sakura Kitchen',tag:'Chef pick',price:55,rating:'4.9',cat:'Sushi',left:'🍜',right:'🍔'},
+ {id:5,emoji:'🌯',name:'Chicken Shawarma Wrap',restaurant:'Roll House',tag:'Quick bite',price:25,rating:'4.5',cat:'Wraps',left:'🍟',right:'🍜'},
+ {id:6,emoji:'🍰',name:'Red Velvet Cake',restaurant:'Sweet Corner',tag:'Sweet tooth',price:22,rating:'4.8',cat:'Desserts',left:'🍩',right:'🧁'}
+];
+const cats=['All','Burgers','Pizza','Noodles','Sushi','Wraps','Desserts'];
+const byId=id=>foods.find(f=>f.id===id);
+
+/* ---------- State (in memory only) ---------- */
+let current=0, query='', cat='All';
+let cart=[];            // {id, qty}
+let favs=new Set();
+let orders=[];          // {no, items, total, date, status}
+let orderNo=4821;
+let notif=true;
+let profile={name:'Guest',address:'Sample Street 12',pay:'Cash on delivery'};
+const DELIVERY=15, FREE_OVER=150;
+
+/* ---------- Helpers ---------- */
+const $=id=>document.getElementById(id);
+const money=n=>'AED '+n;
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.tt);window.tt=setTimeout(()=>t.style.display='none',2000)}
+function cartCount(){return cart.reduce((s,c)=>s+c.qty,0)}
+function subtotal(){return cart.reduce((s,c)=>s+byId(c.id).price*c.qty,0)}
+function deliveryFee(){const s=subtotal();return s===0||s>=FREE_OVER?0:DELIVERY}
+
+/* ---------- Navigation ---------- */
+const views=['home','discover','orders','profile','settings'];
+function go(v){
+  views.forEach(x=>{$('v-'+x).classList.toggle('on',x===v);const nb=$('n-'+x);if(nb)nb.classList.toggle('on',x===v)});
+  if(v==='discover')renderDiscover();
+  if(v==='orders')renderOrders();
+  if(v==='profile')renderProfile();
+  if(v==='settings')renderSettings();
+  window.scrollTo(0,0);
+}
+
+/* ---------- Home carousel ---------- */
+function renderHome(){
+  const f=foods[current];
+  $('dish').textContent=f.emoji;
+  $('name').textContent=f.name;
+  $('restaurant').textContent=f.restaurant+' · '+f.tag;
+  $('price').textContent=money(f.price);
+  $('rating').textContent='★ '+f.rating;
+  $('order').textContent='Add to order · '+money(f.price);
+  $('left').textContent=foods[(current-1+foods.length)%foods.length].emoji;
+  $('right').textContent=foods[(current+1)%foods.length].emoji;
+  $('heart').textContent=favs.has(f.id)?'♥':'♡';
+  $('dots').innerHTML=foods.map((_,i)=>`<button class="dot ${i===current?'active':''}" onclick="setFood(${i})" aria-label="Item ${i+1}"></button>`).join('');
+}
+function setFood(i){current=i;animate();renderHome()}
+function nextFood(){current=(current+1)%foods.length;animate();renderHome()}
+function prevFood(){current=(current-1+foods.length)%foods.length;animate();renderHome()}
+function animate(){const el=$('dish');el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),250)}
+let startX=0;
+$('stage').addEventListener('touchstart',e=>startX=e.touches[0].clientX,{passive:true});
+$('stage').addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>35){dx<0?nextFood():prevFood()}});
+
+/* ---------- Cart ---------- */
+function addToCart(i){
+  const id=foods[i].id;
+  const line=cart.find(c=>c.id===id);
+  line?line.qty++:cart.push({id,qty:1});
+  updateBadges();
+  toast(foods[i].name+' added ✓');
+}
+function addById(id){addToCart(foods.findIndex(f=>f.id===id))}
+function changeQty(id,d){
+  const line=cart.find(c=>c.id===id);if(!line)return;
+  line.qty+=d;
+  if(line.qty<=0)cart=cart.filter(c=>c.id!==id);
+  updateBadges();renderCart();
+}
+function removeLine(id){cart=cart.filter(c=>c.id!==id);updateBadges();renderCart()}
+function clearCart(){cart=[];updateBadges();renderCart();toast('Cart cleared')}
+function updateBadges(){
+  const n=cartCount();
+  ['cartBadge','navBadge'].forEach(id=>{$(id).textContent=n;$(id).classList.toggle('on',n>0)});
+}
+function renderCart(){
+  const box=$('cartLines');
+  if(cart.length===0){
+    box.innerHTML='<div class="empty">Your cart is empty.<br>Add something tasty to get started.</div>';
+  }else{
+    box.innerHTML=cart.map(c=>{const f=byId(c.id);return `
+      <div class="line">
+        <div class="em">${f.emoji}</div>
+        <div class="meta"><strong>${f.name}</strong><small>${f.restaurant} · ${money(f.price)} each</small></div>
+        <div class="qty"><button onclick="changeQty(${c.id},-1)">−</button><span>${c.qty}</span><button onclick="changeQty(${c.id},1)">+</button></div>
+        <button class="rm" onclick="removeLine(${c.id})">Remove</button>
+      </div>`}).join('');
+  }
+  $('cartTotal').textContent=money(subtotal()+deliveryFee());
+  $('deliveryFee').textContent=deliveryFee()===0?(cart.length?'Free':'AED 0'):money(deliveryFee());
+  $('checkoutBtn').disabled=cart.length===0;
+  $('checkoutBtn').textContent=cart.length?`Place order · ${money(subtotal()+deliveryFee())}`:'Place order';
+}
+function openCart(){renderCart();$('cartSheet').classList.add('on')}
+function closeCart(){$('cartSheet').classList.remove('on')}
+
+function placeOrder(){
+  if(cart.length===0)return;
+  const items=cart.map(c=>({...c,name:byId(c.id).name,emoji:byId(c.id).emoji}));
+  const total=subtotal()+deliveryFee();
+  orderNo++;
+  orders.unshift({no:orderNo,items,total,date:new Date(),status:'Preparing'});
+  cart=[];updateBadges();renderCart();closeCart();
+  toast('Order #'+orderNo+' placed 🎉');
+  setTimeout(()=>{const o=orders.find(x=>x.no===orderNo);if(o){o.status='On the way'}},4000);
+  setTimeout(()=>{const o=orders.find(x=>x.no===orderNo);if(o){o.status='Delivered'}},9000);
+  go('orders');
+}
+function reorder(no){
+  const o=orders.find(x=>x.no===no);if(!o)return;
+  o.items.forEach(it=>{const l=cart.find(c=>c.id===it.id);l?l.qty+=it.qty:cart.push({id:it.id,qty:it.qty})});
+  updateBadges();toast('Items added to cart');openCart();
+}
+
+/* ---------- Favorites ---------- */
+function toggleFav(i){
+  const id=foods[i].id;
+  favs.has(id)?favs.delete(id):favs.add(id);
+  renderHome();
+  toast(favs.has(id)?'Saved to favorites ♥':'Removed from favorites');
+}
+function clearFavs(){favs.clear();renderProfile();toast('Favorites cleared')}
+
+/* ---------- Discover ---------- */
+function filtered(){
+  const q=query.trim().toLowerCase();
+  return foods.filter(f=>(cat==='All'||f.cat===cat)&&(!q||(f.name+' '+f.restaurant+' '+f.cat+' '+f.tag).toLowerCase().includes(q)));
+}
+function renderChips(){
+  $('chips').innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="setCat('${c}')">${c}</button>`).join('');
+}
+function setCat(c){cat=c;renderDiscover()}
+function renderDiscover(){
+  renderChips();
+  const list=filtered();
+  $('resultList').innerHTML=list.length?list.map(f=>`
+    <div class="card">
+      <div class="em">${f.emoji}</div>
+      <div class="meta"><strong>${f.name}</strong><small>${f.restaurant} · ★ ${f.rating}</small><div class="pr">${money(f.price)}</div></div>
+      <div class="btns">
+        <button class="pill" onclick="addById(${f.id})">Add +</button>
+        <button class="pill ghost" onclick="toggleFavById(${f.id})">${favs.has(f.id)?'♥ Saved':'♡ Save'}</button>
+      </div>
+    </div>`).join(''):'<div class="empty">No matches for "'+query+'".<br>Try another word or category.</div>';
+  $('clearBtn').style.display=query?'block':'none';
+  if($('searchBox').value!==query)$('searchBox').value=query;
+}
+function onSearch(v){
+  query=v;
+  $('searchHome').value=v;
+  if(!$('v-discover').classList.contains('on'))go('discover');
+  else renderDiscover();
+}
+function clearSearch(){query='';renderDiscover();$('searchBox').focus()}
+function toggleFavById(id){toggleFav(foods.findIndex(f=>f.id===id))}
+
+/* ---------- Orders ---------- */
+function renderOrders(){
+  $('orderList').innerHTML=orders.length?orders.map(o=>`
+    <div class="card">
+      <div class="meta">
+        <strong>Order #${o.no}</strong>
+        <small>${o.items.map(i=>i.qty+'× '+i.name).join(', ')}</small>
+        <div class="pr">${money(o.total)} · <span style="color:#ffb3c1">${o.status}</span></div>
+      </div>
+      <div class="btns"><button class="pill" onclick="reorder(${o.no})">Reorder</button></div>
+    </div>`).join(''):'<div class="empty">No orders yet.<br><button class="pill" style="margin-top:12px" onclick="go(\'home\')">Find something to eat</button></div>';
+}
+
+/* ---------- Profile ---------- */
+function renderProfile(){
+  $('statOrders').textContent=orders.length;
+  $('statFavs').textContent=favs.size;
+  $('statSpent').textContent=money(orders.reduce((s,o)=>s+o.total,0));
+  $('pName').value=profile.name;
+  $('pAddr').value=profile.address;
+  $('pPay').value=profile.pay;
+  $('notifState').textContent=notif?'On':'Off';
+  const fv=foods.filter(f=>favs.has(f.id));
+  $('favList').innerHTML=fv.length?fv.map(f=>`
+    <div class="card"><div class="em">${f.emoji}</div>
+      <div class="meta"><strong>${f.name}</strong><small>${f.restaurant}</small></div>
+      <div class="btns"><button class="pill" onclick="addById(${f.id})">Add +</button></div></div>`).join(''):'<div class="empty">No favorites yet. Tap ♡ on any dish.</div>';
+}
+function toggleNotif(){notif=!notif;renderProfile();toast('Notifications '+(notif?'on':'off'))}
+function resetAll(){
+  cart=[];favs.clear();orders=[];orderNo=4821;current=0;query='';cat='All';
+  profile={name:'Guest',address:'Sample Street 12',pay:'Cash on delivery'};
+  updateBadges();renderHome();renderProfile();go('home');toast('Data reset');
+}
+
+/* ---------- Init ---------- */
+(function(){
+  const h=new Date().getHours();
+  $('greet').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+' 👋';
+  const tick=()=>$('clock').textContent=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+  tick();setInterval(tick,30000);
+  renderHome();updateBadges();renderChips();renderProfile();
+})();
+</script>
+<script>
+(function(){
+const P={
+cart:'<path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 8H6.2"/><circle cx="10" cy="20.5" r="1"/><circle cx="17" cy="20.5" r="1"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+home:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
+heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+heartFill:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" fill="url(#fl-g)"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+minus:'<path d="M5 12h14"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',
+back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+receipt:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/>',
+card:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+gear:'<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>'};
+const G={'⚙':'gear','🛒':'cart','👤':'user','⌕':'search','⌂':'home','▣':'receipt','♙':'user','♡':'heart','♥':'heartFill','−':'minus','+':'plus','✕':'x','←':'back','→':'arrow','↗':'arrow','◷':'clock'};
+const PRE=[['Add to order','plus'],['Add +','plus'],['Place order','card'],['Reorder','refresh'],['Remove','trash'],['Clear cart','x'],['Clear favorites','trash'],['Keep browsing','back'],['Done','check'],['Find something','search'],['Reset demo','refresh']];
+function svg(name){const s=document.createElement('span');s.innerHTML='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="url(#fl-g)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+P[name]+'</svg>';return s.firstChild}
+function fix(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(n=>{
+    const p=n.parentNode;if(!p||p.nodeName==='SCRIPT'||p.nodeName==='STYLE')return;
+    const t=n.nodeValue.trim();if(!t)return;
+    if(G[t]){p.replaceChild(svg(G[t]),n);return}
+    const g=t.charAt(0);
+    if(G[g]&&t.charAt(1)===' '){n.nodeValue=n.nodeValue.replace(g,'');p.insertBefore(svg(G[g]),n);return}
+    const prev=n.previousSibling;
+    if(prev&&prev.classList&&prev.classList.contains('ic'))return;
+    for(const [pre,ic] of PRE){if(t.startsWith(pre)){p.insertBefore(svg(ic),n);return}}
+  });
+}
+const obs=new MutationObserver(()=>{obs.disconnect();fix(document.body);obs.observe(document.body,{childList:true,subtree:true})});
+fix(document.body);
+obs.observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<script>
+const settings={promos:false,remind:true,loc:false};
+const DIETS=['Vegetarian','Vegan','Halal','Less spicy','Gluten-free'];
+let diet=new Set();
+let lang='English';
+let delArmed=false;
+function flip(k){
+  if(k==='orderUpd')notif=!notif;
+  else settings[k]=!settings[k];
+  renderSettings();renderProfile();toast('Preference saved');
+}
+function setLang(v){lang=v;toast('Language set to '+v)}
+function toggleDiet(d){diet.has(d)?diet.delete(d):diet.add(d);renderSettings();toast('Dietary preferences saved')}
+function renderSettings(){
+  const map={orderUpd:notif,promos:settings.promos,remind:settings.remind,loc:settings.loc};
+  for(const k in map){const b=$('tg-'+k);b.classList.toggle('on',map[k]);b.setAttribute('aria-pressed',String(map[k]))}
+  $('lang').value=lang;
+  $('diet').innerHTML=DIETS.map(d=>`<button class="chip ${diet.has(d)?'on':''}" onclick="toggleDiet('${d}')">${d}</button>`).join('');
+}
+function showInfo(title,text){
+  $('infoTitle').textContent=title;
+  $('infoText').textContent=text;
+  $('info').classList.add('on');
+  $('info').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function logout(){
+  cart=[];updateBadges();renderHome();go('home');toast('Logged out');
+}
+function deleteAcct(){
+  if(!delArmed){
+    delArmed=true;
+    $('delLabel').textContent='Tap again to confirm';
+    setTimeout(()=>{delArmed=false;$('delLabel').textContent='Delete account'},4000);
+    return;
+  }
+  delArmed=false;
+  resetAll();
+  toast('Account data deleted');
+}
+</script>
+<script>
+let logoTaps=[];
+function logoTap(){
+  const now=Date.now();
+  logoTaps=logoTaps.filter(t=>now-t<3000);
+  logoTaps.push(now);
+  if(logoTaps.length>=5){logoTaps=[];$('adminCard').classList.add('on')}
+}
+function hideAdmin(){$('adminCard').classList.remove('on')}
+</script>
+</body>
+</html>
